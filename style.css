@@ -205,18 +205,24 @@ header {
 }
 .weatherAxle {
   margin-top: 2rem;
+  padding: 0.5rem;
   display: flex;
   flex-flow: row nowrap;
   height: 15rem;
-  justify-content: center;
-  gap: 1px;
+  gap: 10px;
+  overflow-x: scroll;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 .hour {
+  flex-shrink: 0;
   width: 3.5rem;
+  padding: 0.25rem;
+  scroll-snap-align: center;
   height: 100%;
   display: flex;
   flex-flow: column nowrap;
-  border: 1px solid black;
+  box-shadow: #777 5px 5px 8px;
   border-radius: 0.75rem;
   justify-content: space-between;
   text-align: center;

@@ -8,6 +8,8 @@ async function loadWeather() {
   const weatherData = await getData(city);
   updateWeather(weatherData);
   hourlyCards(weatherData);
+  const teraz = new Date();
+  const godzina = teraz.getHours();
 }
 loadWeather();
 
@@ -69,7 +71,7 @@ function axleCard(hourData) {
   hourTemp.textContent = `${hourData.temp}\u00B0`;
 
   //stworzenie całej carty hour
-  const hourContainer = document.createElement("div");
+  const hourContainer = document.createElement("li");
   hourContainer.classList.add("hour");
   hourContainer.append(hourTop, hourTemp);
 
