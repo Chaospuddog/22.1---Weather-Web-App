@@ -39,9 +39,10 @@
             <span class="highTemp">H: -99&deg;C</span>
             <span class="lowTemp">L: -99&deg;C</span>
             <p class="rainProbability">Prawdopodobieństwo opadów: 999%</p>
+            <p class="windSpeed">Prędkość wiatru:</p>
           </div>
           <div class="currentBottomRight">
-            <button>
+            <button class="refreshButton">
               <img src="./media/refresh.svg" />
             </button>
           </div>
@@ -104,28 +105,16 @@
         </div>
       </section>
       <section class="weatherAxle">
-        <div class="hour">
-          <div class="hourTop">
-            <span>25:25</span>
-            <img src="./media/sun-light.svg" />
-          </div>
-          <span class="hourTemp">99&deg;</span>
-        </div>
-        <div class="hour">
+        <div class="hour" id="now">
           <div class="hourTop">
             <span>Teraz</span>
             <img src="./media/sun-light.svg" />
           </div>
           <span class="hourTemp">99&deg;</span>
         </div>
-        <div class="hour">
-          <div class="hourTop">
-            <span>25:25</span>
-            <img src="./media/sun-light.svg" />
-          </div>
-          <span class="hourTemp">99&deg;</span>
-        </div>
       </section>
+      <button class="testPrzed">przed</button>
+      <button class="testPo">po</button>
       <div class="wide"></div>
     </main>
     <script src="script.js"></script>
