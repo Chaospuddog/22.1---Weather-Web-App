@@ -202,10 +202,15 @@ header {
 .currentBottomRight button {
   background: none;
   border: none;
+  transition: all 0.3s ease;
+}
+.rotated {
+  transform: rotate(90deg);
 }
 .weatherAxle {
   margin-top: 2rem;
   padding: 0.5rem;
+  padding-bottom: 1rem;
   display: flex;
   flex-flow: row nowrap;
   height: 15rem;
@@ -216,7 +221,7 @@ header {
 }
 .hour {
   flex-shrink: 0;
-  width: 3.5rem;
+  width: 4rem;
   padding: 0.25rem;
   scroll-snap-align: center;
   height: 100%;
@@ -227,6 +232,10 @@ header {
   justify-content: space-between;
   text-align: center;
   font-weight: 600;
+}
+.hour#now {
+  scale: 1.05;
+  border: 3px solid #222;
 }
 .hourTop img {
   margin-top: 1rem;

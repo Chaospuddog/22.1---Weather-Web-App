@@ -7,9 +7,10 @@ let city = "Warszawa, Polska";
 async function loadWeather() {
   const weatherData = await getData(city);
   updateWeather(weatherData);
-  hourlyCards(weatherData);
-  const teraz = new Date();
-  const godzina = teraz.getHours();
+  const timeNow = new Date();
+  const currentHour = timeNow.getHours();
+  hourlyCards(weatherData, currentHour);
+  scrollToCurrent();
 }
 loadWeather();
 
@@ -25,7 +26,6 @@ async function getData(city) {
     }
 
     const result = await response.json();
-    console.log(result);
     return result;
   } catch (error) {
     console.error(error.message);
@@ -52,7 +52,7 @@ beforeBtn.addEventListener("click", () => {});
 afterBtn.addEventListener("click", () => {});
 
 //funkcja tworząca karte temperatury :) możliwe argumenty to "before" i "after"
-function axleCard(hourData) {
+function axleCard(hourData, currentHour) {
   const weatherIcon = document.createElement("img");
   weatherIcon.setAttribute("src", "./media/sun-light.svg");
   weatherIcon.setAttribute("alt", "Sunny Weather");
@@ -74,12 +74,16 @@ function axleCard(hourData) {
   const hourContainer = document.createElement("li");
   hourContainer.classList.add("hour");
   hourContainer.append(hourTop, hourTemp);
+  hourContainer.id = `${hourData.datetime.slice(0, 2)}`;
+  if (hourContainer.id == currentHour) {
+    hourContainer.querySelector("span").textContent = "Teraz";
+    hourContainer.id = "now";
+  }
 
   return hourContainer;
 }
 
 const cityName = document.querySelector(".city");
-console.log(cityName);
 const cityDesc = document.querySelector(".currentCityDescription");
 const mainTemp = document.querySelector(".mainTemp");
 const feelsTemp = document.querySelector(".feelsTemp");
@@ -104,13 +108,22 @@ function updateWeather(weatherData) {
 }
 
 const refreshBtn = document.querySelector(".refreshButton");
+let rotation = 360;
 
 refreshBtn.addEventListener("click", () => {
   loadWeather();
+  refreshBtn.style.transform = `rotate(${rotation}deg)`;
+  rotation += 360;
+  scrollToCurrent();
 });
 
-function hourlyCards(weatherData) {
+function scrollToCurrent() {
+  const currentHourContainer = document.querySelector(".weatherAxle #now");
+  currentHourContainer.scrollIntoView({ behavior: "instant", block: "end" });
+}
+
+function hourlyCards(weatherData, currentHour) {
   const hourData = weatherData.days[0].hours;
-  const children = hourData.map((hour) => axleCard(hour));
+  const children = hourData.map((hour) => axleCard(hour, currentHour));
   weatherAxle.replaceChildren(...children);
 }
