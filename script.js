@@ -7,7 +7,6 @@ let city = "Łódź, Polska";
 async function loadWeather() {
   const weatherData = await getData(city);
   updateWeather(weatherData);
-  console.log(weatherData);
   const currentHour = weatherData.currentConditions.datetime.slice(0, 2);
   hourlyCards(weatherData, currentHour);
   scrollToCurrent();
@@ -15,9 +14,7 @@ async function loadWeather() {
 
 async function userUpdate() {
   const citiesList = await getCitiesList(userInput.value);
-  console.log(citiesList);
-  const searchResults = updateCitiesList(citiesList.results);
-  console.log(searchResults);
+  const searchResults = updateCitiesList(citiesList?.results);
 }
 
 async function getData(city) {
@@ -56,41 +53,52 @@ async function getCitiesList(userInput) {
   }
 }
 
+const searchResults = document.querySelector(".searchResults");
+
 function updateCitiesList(citiesList) {
   if (!Array.isArray(citiesList)) {
-    console.log("nie jest tablicą");
-  } else {
-    console.log(citiesList);
-    citiesList.forEach((city) => {
-      const pin = document.createElement("img");
-      pin.setAttribute("src", "./media/map-pin.svg");
-      pin.setAttribute("alt", "");
-
-      const cityBtn = document.createElement("button");
-      const cityName = document.createElement("span");
-      cityName.classList.add("cityName");
-      console.log(city);
-      cityName.textContent = `${city.name}`;
-      const cityVoid = document.createElement("span");
-      cityVoid.classList.add("cityVoid");
-      cityVoid.textContent = `${city.country}`;
-
-      const star = document.createElement("img");
-      star.setAttribute("src", "./media/star.svg");
-      star.setAttribute("alt", "favorite");
-
-      cityBtn.append(cityName, cityVoid, star);
-
-      const cityWrap = document.createElement("div");
-      cityWrap.classList.add("cityWrap");
-      cityWrap.append(pin, cityBtn);
-
-      return cityWrap;
-    });
+    searchResults.replaceChildren();
+    return;
   }
+  console.log(citiesList);
+
+  const items = citiesList.map((c) => {
+    const pin = document.createElement("img");
+    pin.setAttribute("src", "./media/map-pin.svg");
+    pin.setAttribute("alt", "");
+    pin.classList.add("pin");
+
+    const cityBtn = document.createElement("button");
+    const cityName = document.createElement("span");
+    cityName.classList.add("cityName");
+    cityName.textContent = c.name;
+    const cityVoid = document.createElement("span");
+    cityVoid.classList.add("cityVoid");
+    cityVoid.textContent = `${c.admin1}, ${c.country}`;
+
+    const star = document.createElement("img");
+    star.setAttribute("src", "./media/star.svg");
+    star.setAttribute("alt", "favorite");
+
+    cityBtn.append(cityName, cityVoid);
+
+    cityBtn.addEventListener("click", () => {
+      city = `${c.name}, ${c.country}`;
+      citySearch.toggleAttribute("hidden");
+      loadWeather();
+    });
+
+    const cityWrap = document.createElement("div");
+    cityWrap.classList.add("cityWrap");
+    cityWrap.append(pin, cityBtn, star);
+
+    return cityWrap;
+  });
+
+  searchResults.replaceChildren(...items);
 }
 
-const userInput = document.querySelector(".userInput");
+const userInput = document.querySelector(".inputField");
 userInput.addEventListener("keyup", () => {
   userUpdate();
 });
@@ -246,7 +254,6 @@ function updateMainIcon(weatherData) {
   const weatherIcon = document.querySelector(".weatherIcon");
   weatherIcon.style.filter = "brightness(0) invert(1)";
   const iconDesc = document.querySelector(".iconDescription");
-  console.log(iconDesc);
   if (
     weatherData.currentConditions.datetime.slice(0, 2) >= 21 ||
     weatherData.currentConditions.datetime.slice(0, 2) <= 5

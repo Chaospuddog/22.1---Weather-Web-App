@@ -48,7 +48,7 @@
           </div>
         </div>
       </div>
-      <section class="citySearchWrap">
+      <section class="citySearchWrap" hidden>
         <div class="citySearchTop">
           <button class="searchBackButton">
             <img
@@ -62,13 +62,13 @@
             <input
               type="text"
               placeholder="Wyszukaj lokalizacje"
-              class="userInput"
+              class="inputField"
             />
             <img src="./media/xmark-circle-solid.svg" />
           </div>
         </div>
-        <div class="favoriteSearch margin">
-          <p>Twoje miejsca:</p>
+        <p class="margin" hidden>Twoje miejsca:</p>
+        <div class="favoriteSearch margin" hidden>
           <div class="cityWrap">
             <img src="./media/map-pin.svg" class="pin" />
             <button>
@@ -88,25 +88,8 @@
             <img src="./media/xmark.svg" />
           </div>
         </div>
-        <div class="searchResults margin">
-          <p>Wyszukane miasta:</p>
-          <div class="cityWrap">
-            <img src="./media/map-pin.svg" class="pin" />
-            <button>
-              <span class="cityName">Nowy Targ</span>
-              <span class="cityVoid">województwo małopolskie, Polska</span>
-            </button>
-            <img src="./media/star.svg" />
-          </div>
-          <div class="cityWrap">
-            <img src="./media/map-pin.svg" class="pin" />
-            <button>
-              <span class="cityName">Nowy Targ</span>
-              <span class="cityVoid">województwo małopolskie, Polska</span>
-            </button>
-            <img src="./media/star.svg" />
-          </div>
-        </div>
+        <p class="margin">Wyszukane miasta:</p>
+        <div class="searchResults margin"></div>
       </section>
       <ul class="weatherAxle margin">
         <li class="hour" id="now">

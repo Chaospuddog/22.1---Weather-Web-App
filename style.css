@@ -44,7 +44,7 @@ header {
 }
 .cityButton {
   height: 2.5rem;
-  padding: 0.5rem 0.25rem 0.5rem 0.25rem;
+  padding: 0.5rem 1rem 0.5rem 1rem;
   background: #222;
   color: #fff;
   border: none;
@@ -62,6 +62,10 @@ header {
   display: flex;
   flex-flow: column nowrap;
   z-index: 1;
+}
+.citySearchWrap p {
+  font-weight: 600;
+  margin: 0 1rem 0.5rem 1rem;
 }
 .citySearchTop {
   display: flex;
@@ -104,13 +108,10 @@ header {
   flex-flow: column nowrap;
   gap: 0.5rem;
 }
-.favoriteSearch p {
-  margin: 0.5rem 0 0.5rem 0;
-  font-weight: 500;
-}
-.searchResults p {
-  margin: 0.5rem 0 0.5rem 0;
-  font-weight: 500;
+.searchResults {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 0.5rem;
 }
 .cityWrap {
   display: flex;
