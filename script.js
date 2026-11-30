@@ -2,7 +2,7 @@ const currentCityBtn = document.querySelector(".cityButton");
 const citySearch = document.querySelector(".citySearchWrap");
 const searchBackBtn = document.querySelector(".searchBackButton");
 
-let city = "Boston, USA";
+let city = "Łódź, Polska";
 
 async function loadWeather() {
   const weatherData = await getData(city);
@@ -11,6 +11,13 @@ async function loadWeather() {
   const currentHour = weatherData.currentConditions.datetime.slice(0, 2);
   hourlyCards(weatherData, currentHour);
   scrollToCurrent();
+}
+
+async function userUpdate() {
+  const citiesList = await getCitiesList(userInput.value);
+  console.log(citiesList);
+  const searchResults = updateCitiesList(citiesList.results);
+  console.log(searchResults);
 }
 
 async function getData(city) {
@@ -30,6 +37,63 @@ async function getData(city) {
     console.error(error.message);
   }
 }
+
+async function getCitiesList(userInput) {
+  const url =
+    "https://geocoding-api.open-meteo.com/v1/search?name=" +
+    `${encodeURIComponent(userInput)}` +
+    "&count=5&language=pl&format=json";
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+function updateCitiesList(citiesList) {
+  if (!Array.isArray(citiesList)) {
+    console.log("nie jest tablicą");
+  } else {
+    console.log(citiesList);
+    citiesList.forEach((city) => {
+      const pin = document.createElement("img");
+      pin.setAttribute("src", "./media/map-pin.svg");
+      pin.setAttribute("alt", "");
+
+      const cityBtn = document.createElement("button");
+      const cityName = document.createElement("span");
+      cityName.classList.add("cityName");
+      console.log(city);
+      cityName.textContent = `${city.name}`;
+      const cityVoid = document.createElement("span");
+      cityVoid.classList.add("cityVoid");
+      cityVoid.textContent = `${city.country}`;
+
+      const star = document.createElement("img");
+      star.setAttribute("src", "./media/star.svg");
+      star.setAttribute("alt", "favorite");
+
+      cityBtn.append(cityName, cityVoid, star);
+
+      const cityWrap = document.createElement("div");
+      cityWrap.classList.add("cityWrap");
+      cityWrap.append(pin, cityBtn);
+
+      return cityWrap;
+    });
+  }
+}
+
+const userInput = document.querySelector(".userInput");
+userInput.addEventListener("keyup", () => {
+  userUpdate();
+});
 
 //logika przycisku otwierania wyszukiwania
 currentCityBtn.addEventListener("click", () => {
@@ -112,7 +176,7 @@ function updateWeather(weatherData) {
   feelsTemp.textContent = `Odczuwalne: ${currentConditions.feelslike}\u00B0`;
   highTemp.textContent = `H: ${currentDay.tempmax}\u00B0`;
   lowTemp.textContent = `L: ${currentDay.tempmin}\u00B0`;
-  rainProb.textContent = `Prawdopodobieństwo opadów: ${currentDay.precipprob}%`;
+  rainProb.textContent = `Opady dzisiaj: ${currentDay.precipprob}%`;
   windSpeed.textContent = `Prędkość wiatru: ${currentConditions.windspeed} km/h`;
   updateMainIcon(weatherData);
 }
@@ -128,7 +192,7 @@ refreshBtn.addEventListener("click", () => {
 
 function scrollToCurrent() {
   const currentHourContainer = document.querySelector(".weatherAxle #now");
-  currentHourContainer.scrollIntoView({ behavior: "instant", block: "end" });
+  currentHourContainer.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 function hourlyCards(weatherData, currentHour) {
