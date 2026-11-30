@@ -2,17 +2,16 @@ const currentCityBtn = document.querySelector(".cityButton");
 const citySearch = document.querySelector(".citySearchWrap");
 const searchBackBtn = document.querySelector(".searchBackButton");
 
-let city = "Warszawa, Polska";
+let city = "Boston, USA";
 
 async function loadWeather() {
   const weatherData = await getData(city);
   updateWeather(weatherData);
-  const timeNow = new Date();
-  const currentHour = timeNow.getHours();
+  console.log(weatherData);
+  const currentHour = weatherData.currentConditions.datetime.slice(0, 2);
   hourlyCards(weatherData, currentHour);
   scrollToCurrent();
 }
-loadWeather();
 
 async function getData(city) {
   const url =
@@ -53,12 +52,10 @@ afterBtn.addEventListener("click", () => {});
 
 //funkcja tworząca karte temperatury :) możliwe argumenty to "before" i "after"
 function axleCard(hourData, currentHour) {
-  const weatherIcon = document.createElement("img");
-  weatherIcon.setAttribute("src", "./media/sun-light.svg");
-  weatherIcon.setAttribute("alt", "Sunny Weather");
+  const weatherIcon = hourlyIconUpdate(hourData);
 
   const weatherHour = document.createElement("span");
-  dateTime = hourData.datetime.slice(0, 5);
+  let dateTime = hourData.datetime.slice(0, 5);
   weatherHour.textContent = dateTime;
 
   //stworzenie hourTop
@@ -70,10 +67,22 @@ function axleCard(hourData, currentHour) {
   hourTemp.classList.add("hourTemp");
   hourTemp.textContent = `${hourData.temp}\u00B0`;
 
+  const rainProb = document.createElement("span");
+  rainProb.classList.add("rainProb");
+  rainProb.textContent = `${hourData.precipprob}%`;
+  const rainProbIcon = document.createElement("img");
+  rainProbIcon.classList.add("rainProbIcon");
+  rainProbIcon.setAttribute("src", "./media/droplet.svg");
+  rainProbIcon.setAttribute("alt", " ");
+
+  const rainProbContainer = document.createElement("div");
+  rainProbContainer.classList.add("rainProbContainer");
+  rainProbContainer.append(rainProbIcon, rainProb);
+
   //stworzenie całej carty hour
   const hourContainer = document.createElement("li");
   hourContainer.classList.add("hour");
-  hourContainer.append(hourTop, hourTemp);
+  hourContainer.append(hourTop, hourTemp, rainProbContainer);
   hourContainer.id = `${hourData.datetime.slice(0, 2)}`;
   if (hourContainer.id == currentHour) {
     hourContainer.querySelector("span").textContent = "Teraz";
@@ -105,6 +114,7 @@ function updateWeather(weatherData) {
   lowTemp.textContent = `L: ${currentDay.tempmin}\u00B0`;
   rainProb.textContent = `Prawdopodobieństwo opadów: ${currentDay.precipprob}%`;
   windSpeed.textContent = `Prędkość wiatru: ${currentConditions.windspeed} km/h`;
+  updateMainIcon(weatherData);
 }
 
 const refreshBtn = document.querySelector(".refreshButton");
@@ -114,7 +124,6 @@ refreshBtn.addEventListener("click", () => {
   loadWeather();
   refreshBtn.style.transform = `rotate(${rotation}deg)`;
   rotation += 360;
-  scrollToCurrent();
 });
 
 function scrollToCurrent() {
@@ -127,3 +136,100 @@ function hourlyCards(weatherData, currentHour) {
   const children = hourData.map((hour) => axleCard(hour, currentHour));
   weatherAxle.replaceChildren(...children);
 }
+
+function hourlyIconUpdate(hourData) {
+  const weatherIcon = document.createElement("img");
+  if (
+    hourData.datetime.slice(0, 2) >= 21 ||
+    hourData.datetime.slice(0, 2) <= 5
+  ) {
+    weatherIcon.setAttribute("src", "./media/half-moon.svg");
+    weatherIcon.setAttribute("alt", "Słonecznie");
+  } else if (hourData.icon === "clear-day") {
+    weatherIcon.setAttribute("src", "./media/sun-light.svg");
+    weatherIcon.setAttribute("alt", "Słonecznie");
+  } else if (hourData.icon === "clear-night") {
+    weatherIcon.setAttribute("src", "./media/half-moon.svg");
+    weatherIcon.setAttribute("alt", "Cicha noc");
+  } else if (hourData.icon === "rain") {
+    weatherIcon.setAttribute("src", "./media/rain.svg");
+    weatherIcon.setAttribute("alt", "Opady deszczu");
+  } else if (hourData.icon === "snow") {
+    weatherIcon.setAttribute("src", "./media/snow.svg");
+    weatherIcon.setAttribute("alt", "Opady śniegu");
+  } else if (hourData.icon === "fog") {
+    weatherIcon.setAttribute("src", "./media/fog.svg");
+    weatherIcon.setAttribute("alt", "Mgliście");
+  } else if (hourData.icon === "wind") {
+    weatherIcon.setAttribute("src", "./media/wind.svg");
+    weatherIcon.setAttribute("alt", "Wietrznie");
+  } else if (hourData.icon === "cloudy") {
+    weatherIcon.setAttribute("src", "./media/cloud.svg");
+    weatherIcon.setAttribute("alt", "Zachmurzenie");
+  } else if (hourData.icon === "partly-cloudy-day") {
+    weatherIcon.setAttribute("src", "./media/cloud-sunny.svg");
+    weatherIcon.setAttribute("alt", "Częściowe zachmurzenie");
+  } else if (hourData.icon === "partly-cloudy-night") {
+    weatherIcon.setAttribute("src", "./media/cloud.svg");
+    weatherIcon.setAttribute("alt", "Częściowe zachmurzenie");
+  } else {
+    console.log("problem z załadowaniem ikony");
+  }
+  return weatherIcon;
+}
+
+function updateMainIcon(weatherData) {
+  const weatherIcon = document.querySelector(".weatherIcon");
+  weatherIcon.style.filter = "brightness(0) invert(1)";
+  const iconDesc = document.querySelector(".iconDescription");
+  console.log(iconDesc);
+  if (
+    weatherData.currentConditions.datetime.slice(0, 2) >= 21 ||
+    weatherData.currentConditions.datetime.slice(0, 2) <= 5
+  ) {
+    weatherIcon.setAttribute("src", "./media/half-moon.svg");
+    weatherIcon.setAttribute("alt", "Noc");
+    iconDesc.textContent = "Noc";
+  } else if (weatherData.currentConditions.icon === "clear-day") {
+    weatherIcon.setAttribute("src", "./media/sun-light.svg");
+    weatherIcon.setAttribute("alt", "Słonecznie");
+    iconDesc.textContent = "Bezchmurny dzień";
+  } else if (weatherData.currentConditions.icon === "clear-night") {
+    weatherIcon.setAttribute("src", "./media/half-moon.svg");
+    weatherIcon.setAttribute("alt", "Cicha noc");
+    iconDesc.textContent = "Bezchmurna noc";
+  } else if (weatherData.currentConditions.icon === "rain") {
+    weatherIcon.setAttribute("src", "./media/rain.svg");
+    weatherIcon.setAttribute("alt", "Opady deszczu");
+    iconDesc.textContent = "Opady deszczu";
+  } else if (weatherData.currentConditions.icon === "snow") {
+    weatherIcon.setAttribute("src", "./media/snow.svg");
+    weatherIcon.setAttribute("alt", "Opady śniegu");
+    iconDesc.textContent = "Opady śniegu";
+  } else if (weatherData.currentConditions.icon === "fog") {
+    weatherIcon.setAttribute("src", "./media/fog.svg");
+    weatherIcon.setAttribute("alt", "Mgliście");
+    iconDesc.textContent = "Mgliście";
+  } else if (weatherData.currentConditions.icon === "wind") {
+    weatherIcon.setAttribute("src", "./media/wind.svg");
+    weatherIcon.setAttribute("alt", "Wietrznie");
+    iconDesc.textContent = "Wietrznie";
+  } else if (weatherData.currentConditions.icon === "cloudy") {
+    weatherIcon.setAttribute("src", "./media/cloud.svg");
+    weatherIcon.setAttribute("alt", "Zachmurzenie");
+    iconDesc.textContent = "Zachmurzenie";
+  } else if (weatherData.currentConditions.icon === "partly-cloudy-day") {
+    weatherIcon.setAttribute("src", "./media/cloud-sunny.svg");
+    weatherIcon.setAttribute("alt", "Częściowe zachmurzenie");
+    iconDesc.textContent = "Częściowe zachmurzenie";
+  } else if (weatherData.currentConditions.icon === "partly-cloudy-night") {
+    weatherIcon.setAttribute("src", "./media/cloud.svg");
+    weatherIcon.setAttribute("alt", "Częściowe zachmurzenie");
+    iconDesc.textContent = "Częściowe zachmurzenie";
+  } else {
+    console.log("problem z załadowaniem ikony");
+  }
+  return weatherIcon;
+}
+
+loadWeather();
